@@ -6,17 +6,31 @@
 [![Godot Engine](https://img.shields.io/badge/Godot-4.7-blue?logo=godot-engine)](https://godotengine.org/)
 [![.NET](https://img.shields.io/badge/.NET-10-purple?logo=dotnet)](https://dotnet.microsoft.com/)
 
-GoScriptBuild is a 3D multiplayer gaming platform built on top of the [Godot Engine](https://godotengine.org/). It provides a set of tools for creating your multiplayer games, with server-client architecture, synchronized state replication and scripting powered by [Luau](https://luau.org/). Worlds can be published to [goscriptbuild.com](http://goscriptbuild.com/), which is accessible from Windows, macOS and Linux, with mobile in the works!
+GoScriptBuild is a standalone 3D multiplayer game engine and platform built on top of the [Godot Engine](https://godotengine.org/). It provides tools for creating your own multiplayer games with server-client architecture, synchronized state replication, and scripting powered by [Luau](https://luau.org/). Everything runs locally — **no website or online account is required**, and you fully own everything you build.
 
 ![15 Seconds by phoe](docs/creator.png)
 
-*Photo credit: [15 Seconds by phoe](https://goscriptbuild.com/places/12661)*
-
 ## Getting the Software
 
-You can head to [goscriptbuild.com](https://goscriptbuild.com/) to register your account. The download button will be available in the [worlds](https://goscriptbuild.com/places) page.
+Download the latest version from the [Releases](https://github.com/TonyGroceRBX/Go.Script.Build/releases) page. For each operating system there is an **installer** and a **portable (no-install) folder**:
 
-To launch the creator software, head to [goscriptbuild.com/create](https://goscriptbuild.com/create/) and click "Launch Creator".
+- **Windows:** run the `.msi` installer, or unzip the portable folder and run the binary.
+- **macOS:** run the installer `.command`, or unzip the portable folder and open the `.app`.
+- **Linux:** run `bash install.sh`, or unzip the portable folder and run the binary directly.
+
+### Apps
+- **GoScriptBuild** — play games.
+- **GoScriptBuild Creator** — build your own games and host servers.
+- **GoScriptBuild Launcher** *(Linux)* — join servers.
+- **GoScriptBuild Host** *(Linux)* — host a server with a live dashboard.
+
+### Accounts
+Accounts are stored locally on the machine running the server (no central service). A default admin account is created on first run:
+
+- **Username:** `admin`
+- **Password:** `admin12`
+
+Change the password in-game after first login. The admin account can only be used from the host machine.
 
 ## Contributing
 
@@ -33,8 +47,8 @@ Unless otherwise noted:
 
 ## Contributors
 
-<a href="https://github.com/GoScriptBuild/goscriptbuild-game/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=GoScriptBuild/goscriptbuild-game" />
+<a href="https://github.com/TonyGroceRBX/Go.Script.Build/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=TonyGroceRBX/Go.Script.Build" />
 </a>
 
 Made with [contrib.rocks](https://contrib.rocks).
