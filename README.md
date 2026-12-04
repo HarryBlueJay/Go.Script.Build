@@ -21,8 +21,10 @@ Download the latest version from the [Releases](https://github.com/TonyGroceRBX/
 ### Apps
 - **GoScriptBuild** — play games.
 - **GoScriptBuild Creator** — build your own games and host servers.
-- **GoScriptBuild Launcher** *(Linux)* — join servers.
-- **GoScriptBuild Host** *(Linux)* — host a server with a live dashboard.
+- **GoScriptBuild Launcher** — join servers.
+- **GoScriptBuild Host** — host a server with a live dashboard.
+
+All four apps are available for Windows, macOS and Linux.
 
 ### Accounts
 Accounts are stored locally on the machine running the server (no central service). A default admin account is created on first run:
