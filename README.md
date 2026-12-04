@@ -38,7 +38,7 @@ Change the password in-game after first login. The admin account can only be use
 
 Contributing guides are currently a work in progress.
 
-Meanwhile, you can join the [GoScriptBuild Contributors](https://discord.gg/HUgEE9FhSU) Discord server if you have any questions!
+Meanwhile, you can join the [GoScriptBuild Contributors]([https://discord.gg/HUgEE9FhSU](https://discord.gg/rqd3BjUQ8k)) Discord server if you have any questions!
 
 ## License
 
