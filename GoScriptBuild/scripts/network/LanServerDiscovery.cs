@@ -171,6 +171,44 @@ public sealed class LanServerDiscoveryHost : IDisposable
 		_cancellation.Dispose();
 	}
 
+	/// <summary>
+	/// Pings a single server by address using the LAN discovery protocol (UDP
+	/// probe to the discovery port). Returns the server info if it answered, or
+	/// null if it is offline / unreachable. This works for ENet (UDP) game
+	/// servers, unlike a raw TCP connect.
+	/// </summary>
+	public static async Task<LanServerInfo?> PingAsync(string address, int timeoutMilliseconds = 1500)
+	{
+		if (!IPAddress.TryParse(address, out IPAddress? parsed)) return null;
+		using UdpClient client = new(AddressFamily.InterNetwork);
+		client.Client.Bind(new IPEndPoint(IPAddress.Any, 0));
+		byte[] probe = Encoding.UTF8.GetBytes(Probe);
+		try
+		{
+			await client.SendAsync(probe, new IPEndPoint(parsed, DiscoveryPort));
+		}
+		catch
+		{
+			return null;
+		}
+		using CancellationTokenSource timeout = new(timeoutMilliseconds);
+		try
+		{
+			UdpReceiveResult response = await client.ReceiveAsync(timeout.Token);
+			string[] parts = Encoding.UTF8.GetString(response.Buffer).Split('|');
+			if (parts.Length < 3 || parts[0] != "GSB_LAN_SERVER_V2") return null;
+			if (!int.TryParse(parts[1], out int port)) return null;
+			int players = parts.Length > 3 && int.TryParse(parts[3], out int pp) ? pp : 0;
+			int max = parts.Length > 4 && int.TryParse(parts[4], out int pm) ? pm : 0;
+			string genre = parts.Length > 5 ? parts[5] : "";
+			return new(parts[2], address, port, players, max, "", genre);
+		}
+		catch (OperationCanceledException)
+		{
+			return null;
+		}
+	}
+
 	public static async Task<IReadOnlyList<LanServerInfo>> DiscoverAsync(int timeoutMilliseconds = 1200)
 	{
 		using UdpClient client = new(AddressFamily.InterNetwork) { EnableBroadcast = true };

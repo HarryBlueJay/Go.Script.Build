@@ -34,6 +34,16 @@ Accounts are stored locally on the machine running the server (no central servic
 
 Change the password in-game after first login. The admin account can only be used from the host machine.
 
+## Hosting a dedicated server (join by IP)
+Anyone can join a dedicated server over the internet — no account/directory service required:
+
+1. Open **GoScriptBuild Host** (or the Creator's Play menu), pick a world, set the name/genre/max players/port, and click **Start Server**.
+2. Share your **public IP** and the **port** (default `24221`) with your players.
+3. Players open **GoScriptBuild Launcher**, type the IP:port under **Join by address**, and click **Join**. Every server you join is saved automatically (Minecraft-style) under the **Saved** tab.
+4. On your router/firewall, forward the game port (default **UDP 24221**) to the host machine. For the Saved tab to show **Online**, also forward the discovery port (**UDP 24222**).
+
+The host server is saved automatically. To bring it back up after a restart, click **Restart Saved Server** — it restarts on the same port, so players who saved the IP:port can rejoin right away.
+
 ## Contributing
 
 Contributing guides are currently a work in progress.

@@ -92,18 +92,14 @@ public static class SavedServersService
 		if (_servers.Remove(server)) Save();
 	}
 
-	/// <summary>Pings a saved server. Returns true if a TCP connection succeeds.</summary>
+	/// <summary>
+	/// Pings a saved server using the LAN discovery protocol (UDP). Returns true
+	/// if the host answered. Works for ENet (UDP) game servers, unlike a TCP
+	/// connect. Note: for internet servers the host must also expose the
+	/// discovery port (UDP 24222) for online status to show.
+	/// </summary>
 	public static async Task<bool> IsOnlineAsync(SavedServer server, int timeoutMs = 1500)
 	{
-		try
-		{
-			using TcpClient client = new();
-			await client.ConnectAsync(server.Address, server.Port).WaitAsync(TimeSpan.FromMilliseconds(timeoutMs));
-			return true;
-		}
-		catch
-		{
-			return false;
-		}
+		return await LanServerDiscoveryHost.PingAsync(server.Address, timeoutMs) != null;
 	}
 }

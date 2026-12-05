@@ -6,6 +6,7 @@
 using Godot;
 using GoScriptBuild.Shared;
 using GoScriptBuild.Formats;
+using GoScriptBuild.Networking;
 using System.Collections.Generic;
 using System.IO;
 
@@ -13,7 +14,8 @@ namespace GoScriptBuild.Client.UI;
 
 /// <summary>
 /// A minimal host launcher: pick a world, set options, and start a dedicated
-/// server that opens its own dashboard. Does not require the full Creator.
+/// server that opens its own dashboard. The server is saved so it can be
+/// restarted with one click; clients join by public IP:port.
 /// </summary>
 public partial class HostLauncherWindow : Window
 {
@@ -23,11 +25,12 @@ public partial class HostLauncherWindow : Window
 	private SpinBox _max = null!;
 	private SpinBox _port = null!;
 	private Label _status = null!;
+	private Button _restart = null!;
 
 	public override void _Ready()
 	{
 		Title = "GoScriptBuild Host";
-		MinSize = new Vector2I(560, 360);
+		MinSize = new Vector2I(560, 400);
 
 		VBoxContainer root = new();
 		root.AddChild(new Label { Text = "Host a Server", CustomMinimumSize = new(0, 30) });
@@ -73,12 +76,34 @@ public partial class HostLauncherWindow : Window
 		optRow.AddChild(_port);
 		root.AddChild(optRow);
 
+		// Pre-fill from the saved server, if any.
+		HostServerConfig? saved = HostServerSave.HasSave ? HostServerSave.Load() : null;
+		if (saved != null)
+		{
+			_worldPath.Text = saved.WorldFile;
+			_name.Text = saved.Name;
+			_genre.Text = saved.Genre;
+			_max.Value = saved.MaxPlayers;
+			_port.Value = saved.Port;
+		}
+
 		_status = new Label { Text = "" };
 		root.AddChild(_status);
 
 		Button start = new() { Text = "Start Server", CustomMinimumSize = new(0, 40) };
 		start.Pressed += OnStart;
 		root.AddChild(start);
+
+		_restart = new Button { Text = "Restart Saved Server", CustomMinimumSize = new(0, 36), Disabled = saved == null };
+		_restart.Pressed += OnRestartSaved;
+		root.AddChild(_restart);
+
+		root.AddChild(new Label
+		{
+			Text = "For players over the internet: forward this port on your router and share your public IP:port. Local players can join by the IP shown in the dashboard.",
+			AutowrapMode = TextServer.AutowrapMode.WordSmart,
+			CustomMinimumSize = new(0, 40)
+		});
 
 		AddChild(root);
 	}
@@ -94,6 +119,18 @@ public partial class HostLauncherWindow : Window
 		dialog.FileSelected += path => _worldPath.Text = path;
 		AddChild(dialog);
 		dialog.PopupCentered();
+	}
+
+	private HostServerConfig CurrentConfig()
+	{
+		return new HostServerConfig
+		{
+			Name = string.IsNullOrWhiteSpace(_name.Text) ? "My Server" : _name.Text,
+			Genre = string.IsNullOrWhiteSpace(_genre.Text) ? "Survival" : _genre.Text,
+			MaxPlayers = (int)_max.Value,
+			Port = (int)_port.Value,
+			WorldFile = _worldPath.Text
+		};
 	}
 
 	private async void OnStart()
@@ -129,13 +166,32 @@ public partial class HostLauncherWindow : Window
 		_status.Text = "Hosting requires the Creator build.";
 		return;
 #endif
+		HostServerConfig config = CurrentConfig();
+		HostServerSave.Save(config, zipPath);
+		LaunchServer(zipPath, config);
+	}
+
+	private void OnRestartSaved()
+	{
+		HostServerConfig? config = HostServerSave.Load();
+		if (config == null || !File.Exists(HostServerSave.WorldZip))
+		{
+			_status.Text = "No saved server to restart.";
+			_restart.Disabled = true;
+			return;
+		}
+		LaunchServer(HostServerSave.WorldZip, config);
+	}
+
+	private void LaunchServer(string worldZip, HostServerConfig config)
+	{
 		string exe = OS.GetExecutablePath();
 		string dataDir = ProjectSettings.GlobalizePath("user://hostdata");
 		List<string> args =
 		[
-			"-lan-dedicated", "-world", zipPath, "-port", ((int)_port.Value).ToString(),
-			"-lan-name", _name.Text, "-lan-genre", _genre.Text,
-			"-maxplayers", ((int)_max.Value).ToString(),
+			"-lan-dedicated", "-world", worldZip, "-port", config.Port.ToString(),
+			"-lan-name", config.Name, "-lan-genre", config.Genre,
+			"-maxplayers", config.MaxPlayers.ToString(),
 			"-local-accounts", "-datadir", dataDir, "-banfile", Path.Join(dataDir, "bans.txt"), "-lan-dashboard"
 		];
 		_status.Text = "Starting server...";

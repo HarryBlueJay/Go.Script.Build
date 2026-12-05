@@ -8,6 +8,7 @@ using GoScriptBuild.Networking;
 using GoScriptBuild.Shared;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace GoScriptBuild.Client.UI;
@@ -21,6 +22,8 @@ public partial class ServerLauncherWindow : Window
 	private ItemList _serverList = null!;
 	private Button _refreshButton = null!;
 	private Label _statusLabel = null!;
+	private LineEdit _quickAddress = null!;
+	private SpinBox _quickPort = null!;
 	private bool _internetMode;
 	private bool _savedMode;
 	private IReadOnlyList<LanServerInfo> _servers = [];
@@ -69,6 +72,19 @@ public partial class ServerLauncherWindow : Window
 			JoinSelected();
 		};
 		root.AddChild(_serverList);
+
+		// Quick join by address (for dedicated servers shared by IP:port).
+		HBoxContainer quick = new();
+		quick.AddChild(new Label { Text = "Join by address", CustomMinimumSize = new(110, 0) });
+		_quickAddress = new LineEdit { PlaceholderText = "IP or host", CustomMinimumSize = new(200, 0), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+		quick.AddChild(_quickAddress);
+		quick.AddChild(new Label { Text = ":", CustomMinimumSize = new(10, 0) });
+		_quickPort = new SpinBox { MinValue = 1, MaxValue = 65535, Value = 24221, Step = 1, CustomMinimumSize = new(90, 0) };
+		quick.AddChild(_quickPort);
+		Button quickJoin = new() { Text = "Join" };
+		quickJoin.Pressed += QuickJoin;
+		quick.AddChild(quickJoin);
+		root.AddChild(quick);
 
 		Button join = new() { Text = "Join Server", CustomMinimumSize = new(0, 40) };
 		join.Pressed += JoinSelected;
@@ -170,11 +186,19 @@ public partial class ServerLauncherWindow : Window
 		_ = Refresh(false, true);
 	}
 
+	private void QuickJoin()
+	{
+		string address = _quickAddress.Text.Trim();
+		if (string.IsNullOrWhiteSpace(address)) { _statusLabel.Text = "Enter an address."; return; }
+		JoinServer(address, (int)_quickPort.Value, "");
+	}
+
 	private void JoinSelected()
 	{
 		if (_selectedServer < 0) return;
 		string address;
 		int port;
+		string name;
 		if (_savedMode)
 		{
 			IReadOnlyList<SavedServer> saved = SavedServersService.All;
@@ -182,6 +206,7 @@ public partial class ServerLauncherWindow : Window
 			SavedServer s = saved[_selectedServer];
 			address = s.Address;
 			port = s.Port;
+			name = s.Name;
 		}
 		else
 		{
@@ -189,7 +214,17 @@ public partial class ServerLauncherWindow : Window
 			LanServerInfo server = _servers[_selectedServer];
 			address = server.Address;
 			port = server.Port;
+			name = server.Name;
 		}
+
+		JoinServer(address, port, name);
+	}
+
+	private void JoinServer(string address, int port, string name)
+	{
+		// Minecraft-style: remember every server you join so it is one click away.
+		bool already = SavedServersService.All.Any(s => s.Address == address && s.Port == port);
+		if (!already) SavedServersService.Add(name, address, port);
 
 		_statusLabel.Text = $"Joining {address}:{port}...";
 		string exe = OS.GetExecutablePath();
