@@ -40,6 +40,11 @@ Contributing guides are currently a work in progress.
 
 Meanwhile, you can join the [GoScriptBuild](https://discord.gg/rqd3BjUQ8k)) Discord server if you have any questions!
 
+🚀 We now have an official Matrix community chat!
+In keeping with GoScriptBuild's focus on open-source and decentralized platforms, you can now chat with us, share your builds, and get dev updates over on Matrix (via Element or any Matrix client):
+🔗 Join here: https://matrix.to/#/#goscriptbuild:matrix.org
+Feel free to hop in and say hi!
+
 ## License
 
 Unless otherwise noted:
